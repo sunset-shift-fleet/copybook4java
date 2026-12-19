@@ -1,0 +1,31 @@
+name: sonarqube
+on:
+  push:
+    branches: [main, master, sunset-base]
+  pull_request:
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: read
+  pull-requests: read
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+      - name: Build, test and analyse
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: >
+          mvn -B -ntp verify org.sonarsource.scanner.maven:sonar-maven-plugin:sonar
+          -Dmaven.test.failure.ignore=true
+          -Dsonar.host.url=https://sonarcloud.io
+          -Dsonar.organization=prashant-thakur77
+          -Dsonar.projectKey=prashant-thakur77_${{ github.repository_owner }}_${{ github.event.repository.name }}
