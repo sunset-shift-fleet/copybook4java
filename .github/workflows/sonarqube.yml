@@ -23,10 +23,25 @@ jobs:
       - name: Build, test and analyse
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-        run: >
-          mvn -B -ntp org.jacoco:jacoco-maven-plugin:0.8.13:prepare-agent verify
-          org.jacoco:jacoco-maven-plugin:0.8.13:report org.sonarsource.scanner.maven:sonar-maven-plugin:sonar
-          -Dmaven.test.failure.ignore=true
-          -Dsonar.host.url=https://sonarcloud.io
-          -Dsonar.organization=prashant-thakur77
-          -Dsonar.projectKey=prashant-thakur77_${{ github.repository_owner }}_${{ github.event.repository.name }}
+        run: |
+          # Coverage: JaCoCo is attached only when the project does not do it itself.
+          jacoco=org.jacoco:jacoco-maven-plugin:0.8.13
+          agent=$jacoco:prepare-agent
+          if grep -rq --include=pom.xml jacoco-maven-plugin .; then agent=; fi
+          set -o pipefail
+          scan() {
+            mvn -B -ntp $agent verify $jacoco:report \
+              org.sonarsource.scanner.maven:sonar-maven-plugin:sonar \
+              -Dmaven.test.failure.ignore=true \
+              -Dsonar.host.url=https://sonarcloud.io \
+              -Dsonar.organization=prashant-thakur77 \
+              -Dsonar.projectKey=prashant-thakur77_${{ github.repository_owner }}_${{ github.event.repository.name }} \
+              2>&1 | tee "$RUNNER_TEMP/scan.log"
+          }
+          # A download that failed is tried again twice; any other failure is final at once.
+          for wait in 45 90 0; do
+            scan && exit 0
+            grep -qE 'Could not transfer artifact|Too Many Requests|status code: 5[0-9][0-9]' "$RUNNER_TEMP/scan.log" || exit 1
+            [ "$wait" = 0 ] || sleep "$wait"
+          done
+          exit 1
