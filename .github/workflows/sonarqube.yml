@@ -29,8 +29,12 @@ jobs:
           agent=$jacoco:prepare-agent
           if grep -rq --include=pom.xml jacoco-maven-plugin .; then agent=; fi
           set -o pipefail
+          # Maven Central turns away GitHub's shared runners at busy times (HTTP 429), so Google's
+          # copy of it is asked first, then Central itself, then the copy again.
+          copy=https://maven-central.storage-download.googleapis.com/maven2/
+          echo "<settings><mirrors><mirror><id>central</id><mirrorOf>central</mirrorOf><url>$copy</url></mirror></mirrors></settings>" > "$RUNNER_TEMP/copy.xml"
           scan() {
-            mvn -B -ntp $agent verify $jacoco:report \
+            mvn -B -ntp "$@" $agent verify $jacoco:report \
               org.sonarsource.scanner.maven:sonar-maven-plugin:sonar \
               -Dmaven.test.failure.ignore=true \
               -Dsonar.host.url=https://sonarcloud.io \
@@ -38,10 +42,10 @@ jobs:
               -Dsonar.projectKey=prashant-thakur77_${{ github.repository_owner }}_${{ github.event.repository.name }} \
               2>&1 | tee "$RUNNER_TEMP/scan.log"
           }
-          # A download that failed is tried again twice; any other failure is final at once.
-          for wait in 45 90 0; do
-            scan && exit 0
-            grep -qE 'Could not transfer artifact|Too Many Requests|status code: 5[0-9][0-9]' "$RUNNER_TEMP/scan.log" || exit 1
+          # A failed download, or a service that answers 429 or 5xx, is tried again twice; anything else is final.
+          for wait in 20 90 0; do
+            if [ "$wait" = 90 ]; then scan && exit 0; else scan -s "$RUNNER_TEMP/copy.xml" && exit 0; fi
+            grep -qE 'Could not transfer artifact|Too Many Requests|(status|HTTP) code:? (429|5[0-9][0-9])' "$RUNNER_TEMP/scan.log" || exit 1
             [ "$wait" = 0 ] || sleep "$wait"
           done
           exit 1
