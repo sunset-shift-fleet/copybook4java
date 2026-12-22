@@ -24,7 +24,8 @@ jobs:
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         run: |
-          # Coverage: JaCoCo is attached only when the project does not do it itself.
+          # Coverage: JaCoCo is attached only when the project does not do it itself. A project may write
+          # its report to a folder of its own, so the scan looks for it everywhere.
           jacoco=org.jacoco:jacoco-maven-plugin:0.8.13
           agent=$jacoco:prepare-agent
           if grep -rq --include=pom.xml jacoco-maven-plugin .; then agent=; fi
@@ -38,6 +39,7 @@ jobs:
               org.sonarsource.scanner.maven:sonar-maven-plugin:sonar \
               -Dmaven.test.failure.ignore=true \
               -Dsonar.host.url=https://sonarcloud.io \
+              -Dsonar.coverage.jacoco.xmlReportPaths="$GITHUB_WORKSPACE/**/jacoco.xml" \
               -Dsonar.organization=prashant-thakur77 \
               -Dsonar.projectKey=prashant-thakur77_${{ github.repository_owner }}_${{ github.event.repository.name }} \
               2>&1 | tee "$RUNNER_TEMP/scan.log"
