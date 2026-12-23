@@ -13,6 +13,9 @@
         <module>copybook4java-codegen-maven-plugin</module>
         <module>copybook4java-codegen-maven-test</module>
     </modules>
+    <properties>
+        <maven.compiler.release>17</maven.compiler.release>
+    </properties>
 
     <build>
         <plugins>
