@@ -2,6 +2,7 @@ package dk.nversion.copybook.codegen;
 
 import dk.nversion.ByteUtils;
 import org.openjdk.nashorn.api.scripting.ScriptObjectMirror;
+import org.openjdk.nashorn.api.scripting.ScriptUtils;
 
 import javax.script.*;
 import java.io.*;
