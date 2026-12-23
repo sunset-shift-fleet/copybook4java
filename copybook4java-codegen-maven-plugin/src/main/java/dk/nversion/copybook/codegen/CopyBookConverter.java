@@ -21,7 +21,7 @@ import java.util.stream.Collectors;
  * Converts COBOL copybooks to annotated java classes. Port of the generator in classconverter.html.
  */
 public class CopyBookConverter {
-    static Pattern re_className = Pattern.compile("^.*?\\s(?:class|@interface|enum)\\s*([^\\s]+)", Pattern.DOTALL);
+    static Pattern re_className = Pattern.compile("\\s(?:class|@interface|enum)\\s*+([^\\s]++)");
 
     private static final Pattern RE_COMMENT = Pattern.compile("\\*[^\\n]*");
     private static final Pattern RE_LINE_SPLIT = Pattern.compile("[\\s\\S]+?\\.\\s*");
@@ -31,7 +31,7 @@ public class CopyBookConverter {
     private static final Pattern RE_PIC = Pattern.compile("^\\s*PIC\\s+(S)?(X+|9+)(?:\\((\\d+)\\))?(?:V(9+)(?:\\((\\d+)\\))?)?\\s*$");
     private static final Pattern RE_OCCURS = Pattern.compile("^\\s*OCCURS\\s+(?:(\\d+)\\s+TO\\s+)?(\\d+)(?:\\s+TIMES)?\\s*$");
     private static final Pattern RE_CAMEL = Pattern.compile("([\\-_]\\w)");
-    private static final Pattern RE_GETSET_BUILDER = Pattern.compile("^getset|builder");
+    private static final Pattern RE_GETSET_BUILDER = Pattern.compile("(?:^getset)|(?:builder)");
 
     private static class Field {
         String name;
