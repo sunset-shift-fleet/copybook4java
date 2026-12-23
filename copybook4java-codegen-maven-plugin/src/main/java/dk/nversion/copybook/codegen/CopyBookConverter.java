@@ -24,7 +24,7 @@ public class CopyBookConverter {
     static Pattern re_className = Pattern.compile("^.*?\\s(?:class|@interface|enum)\\s*([^\\s]+)", Pattern.DOTALL);
 
     private static final Pattern RE_COMMENT = Pattern.compile("\\*[^\\n]*");
-    private static final Pattern RE_LINE_SPLIT = Pattern.compile("[\\s\\S]+?\\.[\\s\\t]*\\n?");
+    private static final Pattern RE_LINE_SPLIT = Pattern.compile("[\\s\\S]+?\\.\\s*");
     private static final Pattern RE_INLINE_COMMENT = Pattern.compile("\\s*\\*[^\\n]+\\n");
     private static final Pattern RE_MULTI_SPACE = Pattern.compile("\\s{2,}");
     private static final Pattern RE_FIELD = Pattern.compile("^\\s*(\\d+)\\s+([^\\s]+)((?:\\s+OCCURS\\s+\\d+(?:\\s+TO\\s+\\d+)?(?:\\s+TIMES)?)|(?:\\s+REDEFINES\\s+[^\\s]+))?(\\s+PIC\\s+[^\\s]+)?(\\s+DEPENDING\\s+ON\\s+[^\\s]+(?:\\s+IN\\s+[^\\s+]+)?)?\\s*\\.\\s*$", Pattern.CASE_INSENSITIVE);
